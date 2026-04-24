@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>证照详情</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  background: #fff;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px 6px;
+  background: #fff;
+}
+.status-bar .time {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: #000;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.status-bar .right-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.signal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 12px;
+}
+.signal-bars span {
+  background: #000;
+  border-radius: 1px;
+  width: 3px;
+}
+.signal-bars span:nth-child(1) { height: 4px; }
+.signal-bars span:nth-child(2) { height: 6px; }
+.signal-bars span:nth-child(3) { height: 9px; }
+.signal-bars span:nth-child(4) { height: 12px; }
+.signal-5g {
+  font-size: 13px;
+  font-weight: 700;
+  color: #000;
+  letter-spacing: -0.5px;
+}
+.battery {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.battery-body {
+  width: 25px;
+  height: 13px;
+  border: 1.5px solid rgba(0,0,0,0.35);
+  border-radius: 3.5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+.battery-fill {
+  width: 72%;
+  height: 100%;
+  background: #000;
+  border-radius: 1.5px;
+}
+.battery-tip {
+  width: 2px;
+  height: 6px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 0 1px 1px 0;
+}
+
+/* ── NAV BAR ── */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 10px;
+  background: #fff;
+}
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.home-icon { width: 22px; height: 22px; flex-shrink: 0; }
+.nav-title { font-size: 18px; font-weight: 600; color: #000; }
+.nav-right { display: flex; align-items: center; gap: 6px; }
+.nav-icon-btn {
+  width: 30px; height: 30px;
+  border: none; background: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+.nav-dots { font-size: 18px; color: #000; letter-spacing: 1px; line-height: 1; }
+.nav-sep { width: 1px; height: 16px; background: #d8d8d8; }
+.close-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #c8c8c8;
+  background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #888; font-weight: 500;
+}
+
+/* ── ID CARD ── */
+.id-card {
+  margin: 4px 14px 0;
+  background: linear-gradient(150deg, #7ec4f5 0%, #5aaeed 30%, #4298e5 60%, #3b8ed9 100%);
+  border-radius: 14px;
+  padding: 18px 18px 22px;
+  color: #fff;
+}
+.id-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.id-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.id-title-block { flex: 1; padding-top: 3px; }
+.id-title { font-size: 17px; font-weight: 600; line-height: 1.38; color: #fff; }
+.minus-btn {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.22);
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 3px;
+}
+.minus-line { width: 12px; height: 2px; background: rgba(255,255,255,0.9); border-radius: 1px; }
+.id-info { display: flex; flex-direction: column; gap: 8px; }
+.id-row {
+  display: flex; align-items: center;
+  font-size: 14px;
+  color: rgba(255,255,255,0.95);
+  line-height: 1;
+}
+.id-row .lbl { color: rgba(255,255,255,0.85); white-space: nowrap; }
+.id-row .val { font-weight: 500; }
+.eye-slash { display: inline-flex; align-items: center; margin-left: 8px; opacity: 0.8; }
+
+/* ── ACTION BUTTONS ── */
+.action-row { display: flex; gap: 10px; margin: 14px 14px 0; }
+.action-btn {
+  flex: 1;
+  background: #f5f5f5;
+  border-radius: 12px;
+  padding: 14px 14px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; border: none;
+  transition: opacity 0.12s;
+}
+.action-btn:active { opacity: 0.65; }
+.icon-sq {
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+/* Green for 查看详情 — vivid mint-green from image */
+.icon-sq.green { background: #3ecf6a; }
+/* Blue for 查看原件 — sky blue from image */
+.icon-sq.blue  { background: #5aadee; }
+.action-label { font-size: 15px; font-weight: 500; color: #111; }
+
+/* ── FOOTER ── */
+.footer {
+  position: fixed; bottom: 0;
+  left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 390px;
+  padding: 12px 24px 30px;
+  text-align: center;
+  font-size: 12.5px; color: #666; line-height: 1.65;
+  background: #fff;
+}
+.footer a { color: #e64a3e; text-decoration: none; }
+
+/* ═══════ SCREEN SYSTEM ═══════ */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ═══════ SCREEN 2 ═══════ */
+#s2 { background: #f0f0f5; min-height: 100vh; }
+
+.s2-status {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 22px 6px;
+  background: #f0f0f5;
+}
+
+.nav-bar2 {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 16px 10px;
+  background: #f0f0f5;
+}
+.back-btn {
+  display: flex; align-items: center;
+  font-size: 17px; color: #1a7fe8;
+  cursor: pointer; background: none; border: none; gap: 4px; padding: 0;
+  font-weight: 400;
+}
+.nav-title2 { font-size: 17px; font-weight: 600; color: #000; }
+
+.preview-body {
+  padding: 10px 14px 80px;
+  display: flex; flex-direction: column;
+}
+.card-wrapper {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: 10px;
+}
+.card-slot {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  position: relative;
+}
+.card-image-area {
+  width: 100%;
+  aspect-ratio: 1.585;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.card-image-area img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.upload-ph {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  background: #e5e5ea;
+  cursor: pointer;
+}
+.ph-icon {
+  width: 50px; height: 50px; border-radius: 12px;
+  background: rgba(255,255,255,0.55);
+  display: flex; align-items: center; justify-content: center;
+}
+.ph-text { font-size: 14px; color: #444; font-weight: 500; }
+.ph-sub  { font-size: 12px; color: #8e8e93; }
+
+.change-overlay {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.48);
+  color: #fff; border: none; border-radius: 14px;
+  padding: 5px 11px; font-size: 12px; cursor: pointer;
+}
+
+/* Blue numbered badge — exactly like image */
+.badge {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: #5aadee;
+  color: #fff;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 9px;
+}
+
+input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ══════════════ SCREEN 1 ══════════════ -->
+<div class="screen active" id="s1">
+
+  <div class="status-bar">
+    <div class="time">
+      14:52
+      <!-- Location/navigation arrow -->
+      <svg width="11" height="14" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.5 0L11 7.5L7.5 6.5V14H3.5V6.5L0 7.5Z" fill="#000"/>
+      </svg>
+    </div>
+    <div class="right-icons">
+      <div class="signal-bars"><span/><span/><span/><span/></div>
+      <span class="signal-5g">5G</span>
+      <div class="battery">
+        <div class="battery-body"><div class="battery-fill"></div></div>
+        <div class="battery-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-left">
+      <!-- House outline icon matching original -->
+      <svg class="home-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 11L12 3L21 11V21H15.5V15.5H8.5V21H3V11Z" stroke="#111" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <span class="nav-title">证照详情</span>
+    </div>
+    <div class="nav-right">
+      <!-- QR / scan icon -->
+      <button class="nav-icon-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="4.5" y="4.5" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="15" y="4.5" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="4.5" y="15" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="13.5" y="13.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="18.5" y="13.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="13.5" y="18.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="18.5" y="18.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="16" y="16" width="2.5" height="2.5" fill="#111"/>
+        </svg>
+      </button>
+      <span class="nav-dots">···</span>
+      <div class="nav-sep"></div>
+      <button class="close-btn">✕</button>
+    </div>
+  </div>
+
+  <!-- ID Card -->
+  <div class="id-card">
+    <div class="id-card-top">
+      <!-- Avatar circle with ID card illustration -->
+      <div class="id-avatar">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- card outline -->
+          <rect x="2" y="7" width="30" height="20" rx="3" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" fill="rgba(255,255,255,0.15)"/>
+          <!-- person silhouette -->
+          <circle cx="12" cy="15.5" r="3.5" fill="rgba(255,255,255,0.9)"/>
+          <path d="M6 27c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="rgba(255,255,255,0.9)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <!-- lines -->
+          <line x1="20" y1="14" x2="30" y2="14" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="18" x2="28" y2="18" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="22" x2="26" y2="22" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="id-title-block">
+        <div class="id-title">中华人民共和国居民身份证</div>
+      </div>
+      <button class="minus-btn"><div class="minus-line"></div></button>
+    </div>
+    <div class="id-info">
+      <div class="id-row">
+        <span class="lbl">姓名：</span><span class="val">**云</span>
+        <span class="eye-slash">
+          <svg width="19" height="15" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- eye slash icon -->
+            <path d="M2 2l20 14M8.5 4.5C9.6 4.2 10.8 4 12 4c6 0 10 5 10 5s-1.2 1.9-3.2 3.5M4.5 6.5C3.2 7.7 2 9 2 9s4 5 10 5c1.5 0 2.9-.3 4.1-.8" stroke="rgba(255,255,255,0.85)" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M9.5 9a2.5 2.5 0 003.5 2.5" stroke="rgba(255,255,255,0.85)" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="id-row">
+        <span class="lbl">证件号：</span><span class="val">***************3048</span>
+      </div>
+      <div class="id-row">
+        <span class="lbl">证照颁发机构：</span><span class="val">蒙城县公安局</span>
+      </div>
+      <div class="id-row">
+        <span class="lbl">证照颁发日期：</span><span class="val">2020-03-27</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-row">
+    <button class="action-btn" onclick="goTo2()">
+      <div class="icon-sq green">
+        <!-- document + magnifier icon for 查看详情 -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="#fff" stroke-width="1.8" fill="rgba(255,255,255,0.2)" stroke-linejoin="round"/>
+          <polyline points="14 2 14 8 20 8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+          <circle cx="10" cy="14" r="2.5" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <line x1="12" y1="15.8" x2="14" y2="18" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="action-label">查看详情</span>
+    </button>
+    <button class="action-btn" onclick="goTo2()">
+      <div class="icon-sq blue">
+        <!-- ID card icon for 查看原件 -->
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="5" width="20" height="14" rx="2.5" stroke="#fff" stroke-width="1.8" fill="rgba(255,255,255,0.2)"/>
+          <circle cx="8.5" cy="12" r="2.5" fill="#fff"/>
+          <line x1="13.5" y1="10.5" x2="20" y2="10.5" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="13.5" y1="13.5" x2="18.5" y2="13.5" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="action-label">查看原件</span>
+    </button>
+  </div>
+
+  <div class="footer">
+    国家政务服务平台"我的证照"数据由各地方各部门<br>
+    政务服务平台汇聚，如有疑议，请<a href="#">立即反馈</a>。
+  </div>
+</div><!-- /s1 -->
+
+
+<!-- ══════════════ SCREEN 2 ══════════════ -->
+<div class="screen" id="s2">
+
+  <div class="s2-status">
+    <div class="time" style="color:#000;">
+      23:02
+      <svg width="11" height="14" viewBox="0 0 11 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.5 0L11 7.5L7.5 6.5V14H3.5V6.5L0 7.5Z" fill="#000"/>
+      </svg>
+    </div>
+    <div class="right-icons">
+      <div class="signal-bars"><span/><span/><span/><span/></div>
+      <span class="signal-5g">5G</span>
+      <div class="battery">
+        <div class="battery-body"><div class="battery-fill"></div></div>
+        <div class="battery-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar2">
+    <button class="back-btn" onclick="goBack()">
+      <svg width="10" height="17" viewBox="0 0 10 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 1L1.5 8.5L9 16" stroke="#1a7fe8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      证照文件预览
+    </button>
+    <div class="nav-right">
+      <button class="nav-icon-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="4.5" y="4.5" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="15" y="4.5" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2" stroke="#111" stroke-width="1.7"/>
+          <rect x="4.5" y="15" width="4.5" height="4.5" rx="0.5" fill="#111"/>
+          <rect x="13.5" y="13.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="18.5" y="13.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="13.5" y="18.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="18.5" y="18.5" width="2.5" height="2.5" fill="#111"/>
+          <rect x="16" y="16" width="2.5" height="2.5" fill="#111"/>
+        </svg>
+      </button>
+      <span class="nav-dots">···</span>
+      <div class="nav-sep"></div>
+      <button class="close-btn">✕</button>
+    </div>
+  </div>
+
+  <div class="preview-body">
+
+    <!-- Slot 1: Front -->
+    <div class="card-wrapper">
+      <div class="card-slot">
+        <div class="card-image-area" id="area1">
+          <div class="upload-ph" id="ph1" onclick="document.getElementById('inp1').click()">
+            <div class="ph-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="#8e8e93" stroke-width="1.6"/>
+                <circle cx="8.5" cy="8.5" r="2" fill="#8e8e93"/>
+                <path d="M3 16l4.5-4.5 3.5 3.5 3-3 7 7" stroke="#8e8e93" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="ph-text">添加身份证正面</div>
+            <div class="ph-sub">点击从相册选择图片</div>
+          </div>
+        </div>
+      </div>
+      <div class="badge">1</div>
+    </div>
+    <input type="file" id="inp1" accept="image/*" onchange="loadImg(this,'area1','ph1')">
+
+    <!-- Slot 2: Back -->
+    <div class="card-wrapper">
+      <div class="card-slot">
+        <div class="card-image-area" id="area2">
+          <div class="upload-ph" id="ph2" onclick="document.getElementById('inp2').click()">
+            <div class="ph-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="#8e8e93" stroke-width="1.6"/>
+                <circle cx="8.5" cy="8.5" r="2" fill="#8e8e93"/>
+                <path d="M3 16l4.5-4.5 3.5 3.5 3-3 7 7" stroke="#8e8e93" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="ph-text">添加身份证背面</div>
+            <div class="ph-sub">点击从相册选择图片</div>
+          </div>
+        </div>
+      </div>
+      <div class="badge">2</div>
+    </div>
+    <input type="file" id="inp2" accept="image/*" onchange="loadImg(this,'area2','ph2')">
+
+  </div>
+</div><!-- /s2 -->
+
+</div><!-- /phone -->
+
+<script>
+function goTo2() {
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  window.scrollTo(0,0);
+}
+function goBack() {
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s1').classList.add('active');
+  window.scrollTo(0,0);
+}
+function loadImg(input, areaId, phId) {
+  if (!input.files || !input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  const area = document.getElementById(areaId);
+  const ph   = document.getElementById(phId);
+  ph.style.display = 'none';
+  // Remove old elements
+  area.querySelectorAll('img,.change-overlay').forEach(el=>el.remove());
+  const img = document.createElement('img');
+  img.src = url;
+  area.appendChild(img);
+  const btn = document.createElement('button');
+  btn.className = 'change-overlay';
+  btn.textContent = '更换图片';
+  btn.onclick = e => { e.stopPropagation(); input.click(); };
+  area.appendChild(btn);
+}
+</script>
+</body>
+</html>
